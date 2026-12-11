@@ -25,6 +25,9 @@ function RoundMeasure({
     Number(editingRecord?.[key] ?? activeDraft?.[key] ?? fallback);
 
   const [hole, setHole] = useState(() => initialValue("hole", 1));
+  const [currentHoleRecorded, setCurrentHoleRecorded] = useState(
+    () => activeDraft?.holeRecorded ?? false,
+  );
   const [par, setPar] = useState(() => initialValue("par", 4));
 
   const [dwShot, setDwShot] = useState(() => initialValue("dwShot"));
@@ -68,6 +71,7 @@ function RoundMeasure({
       roundId: activeRoundId,
       completed: activeDraft?.completed ?? false,
       recordedOn: activeDraft?.recordedOn || getDateKey(),
+      holeRecorded: currentHoleRecorded,
       hole,
       par,
       dwShot,
@@ -93,6 +97,7 @@ function RoundMeasure({
     editingRecord,
     activeDraft?.recordedOn,
     activeDraft?.completed,
+    currentHoleRecorded,
     hole,
     par,
     dwShot,
@@ -197,14 +202,24 @@ function RoundMeasure({
       return;
     }
 
-    setRoundRecords((current) => [...current, record]);
-    if (completeRound || hole >= 18) {
+    if (completeRound) {
+      if (!currentHoleRecorded) {
+        setRoundRecords((current) => [...current, record]);
+      }
       onFinishRound?.(activeRoundId);
       setPage("round-result");
       return;
     }
 
+    if (currentHoleRecorded) return;
+    setRoundRecords((current) => [...current, record]);
+    if (hole >= 18) {
+      setCurrentHoleRecorded(true);
+      return;
+    }
+
     setHole(hole + 1);
+    setCurrentHoleRecorded(false);
     setPar(4);
     setDwShot(0); setDwMiss(0); setDwPenalty(0);
     setFwShot(0); setFwMiss(0); setFwPenalty(0);
@@ -228,9 +243,10 @@ function RoundMeasure({
         <Counter
           label="Hole"
           value={hole}
-          setValue={(v) =>
-            setHole(Math.min(18, Math.max(1, v)))
-          }
+          setValue={(v) => {
+            setHole(Math.min(18, Math.max(1, v)));
+            setCurrentHoleRecorded(false);
+          }}
         />
 
         <Counter
@@ -379,9 +395,10 @@ function RoundMeasure({
 
       <button
         className="menuButton"
+        disabled={currentHoleRecorded}
         onClick={() => saveCurrentHole(false)}
       >
-        {editingRecord ? "変更を保存" : "記録する"}
+        {editingRecord ? "変更を保存" : currentHoleRecorded ? "18H記録済み" : "記録する"}
       </button>
 
       {!editingRecord && (
