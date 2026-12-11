@@ -38,6 +38,7 @@ const getClubStats = (records) =>
 
 function RoundResult({
   roundRecords,
+  roundDrafts = EMPTY_ROUNDS,
   setPage,
   selectedDate,
   onSelectedDateChange,
@@ -63,6 +64,17 @@ function RoundResult({
       group.recordEntries.push({ record, originalIndex });
       groups.set(groupId, group);
     });
+    roundDrafts.forEach((draft) => {
+      const groupId = `round:${draft.roundId}`;
+      const group = groups.get(groupId) || {
+        id: groupId,
+        date: draft.recordedOn || toDateKey(),
+        firstIndex: roundRecords.length + groups.size,
+        recordEntries: [],
+      };
+      group.draft = draft;
+      groups.set(groupId, group);
+    });
     const byDate = new Map();
     [...groups.values()].sort((a, b) => a.firstIndex - b.firstIndex)
       .forEach((group) => {
@@ -71,7 +83,7 @@ function RoundResult({
         byDate.set(group.date, dateGroups);
       });
     return byDate;
-  }, [roundRecords]);
+  }, [roundRecords, roundDrafts]);
   const availableDates = useMemo(
     () => [...roundGroupsByDate.keys()].sort(),
     [roundGroupsByDate],
@@ -141,6 +153,7 @@ function RoundResult({
       `記録日: ${formatDate(currentSelectedDate)}`,
       `ラウンド: ${selectedRound?.roundNumber || 1}ラウンド目`,
       `コピー日時: ${copyDateTime}`,
+      `状態: ${selectedRound?.draft?.completed === false ? "未終了（暫定）" : "終了"}`,
       `グロススコア: ${grossScore}`,
       "クラブ別成功率",
       ...clubStats.map(
@@ -219,15 +232,25 @@ function RoundResult({
         </div>
       )}
 
-      {recordsForDate.length === 0 ? (
+      {!selectedRound ? (
         <p>ラウンドデータがありません。</p>
       ) : (
         <>
           <section className="roundSummary" aria-label="ラウンド集計">
-            <div className="grossScoreCard">
-              <span>グロススコア</span>
+            <div className={`grossScoreCard ${selectedRound.draft?.completed === false ? "unfinishedScoreCard" : "completedScoreCard"}`}>
+              <div className="grossScoreLabel">
+                <span>グロススコア</span>
+                <span className="roundStatusBadge">
+                  {selectedRound.draft?.completed === false ? "未終了" : "終了"}
+                </span>
+              </div>
               <strong>{grossScore}</strong>
             </div>
+            {selectedRound.draft?.completed === false && (
+              <p className="provisionalScoreNote">
+                {recordsForDate.length}ホール終了時点・暫定スコア
+              </p>
+            )}
 
             <div className="clubSuccessSummary">
               <h2>クラブ別成功率</h2>
@@ -245,7 +268,7 @@ function RoundResult({
             </div>
           </section>
 
-          <table
+          {recordsForDate.length > 0 && <table
           style={{
             width: "100%",
             borderCollapse: "collapse",
@@ -330,7 +353,7 @@ function RoundResult({
               );
             })}
           </tbody>
-          </table>
+          </table>}
         </>
       )}
 

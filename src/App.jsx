@@ -21,6 +21,7 @@ const getDateKey = () => {
 
 const createRoundDraft = (roundId) => ({
   roundId,
+  completed: false,
   recordedOn: getDateKey(),
   hole: 1,
   par: 4,
@@ -124,7 +125,9 @@ function App() {
   }, []);
 
   const finishRoundDraft = useCallback((roundId) => {
-    setRoundDrafts((current) => current.filter((draft) => draft.roundId !== roundId));
+    setRoundDrafts((current) => current.map((draft) =>
+      draft.roundId === roundId ? { ...draft, completed: true, updatedAt: Date.now() } : draft,
+    ));
   }, []);
 
   // 9. エラー
@@ -232,6 +235,7 @@ function App() {
     return (
       <RoundResult
         roundRecords={roundRecords}
+        roundDrafts={roundDrafts}
         setPage={setPage}
         selectedDate={selectedRoundResultDate}
         onSelectedDateChange={setSelectedRoundResultDate}

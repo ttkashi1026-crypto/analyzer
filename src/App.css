@@ -222,6 +222,64 @@ tr:nth-child(even) {
   font-weight: bold;
 }
 
+.grossScoreLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.grossScoreCard.unfinishedScoreCard {
+  background: #fff7e6;
+  border: 2px solid #f0a000;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.grossScoreCard.completedScoreCard {
+  background: #f3f8f3;
+  border: 2px solid #c8ddc8;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.roundStatusBadge {
+  color: #fff;
+  background: #2e7d32;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.unfinishedScoreCard .roundStatusBadge {
+  color: #7a4a00;
+  background: #ffe0a3;
+}
+
+.completedScoreCard .roundStatusBadge {
+  color: #1b5e20;
+  background: #d8edda;
+}
+
+.provisionalScoreNote {
+  margin: 5px 2px 0;
+  color: #666;
+  font-size: 13px;
+}
+
+.roundFinishButton {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  color: #704300;
+  background: #ffe0a3;
+  border: 1px solid #f0a000;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .grossScoreCard strong {
   font-size: 32px;
 }

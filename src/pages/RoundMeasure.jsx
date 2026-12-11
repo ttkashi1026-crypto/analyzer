@@ -66,6 +66,7 @@ function RoundMeasure({
     if (!activeRoundId || editingRecord) return;
     onDraftChange?.({
       roundId: activeRoundId,
+      completed: activeDraft?.completed ?? false,
       recordedOn: activeDraft?.recordedOn || getDateKey(),
       hole,
       par,
@@ -91,6 +92,7 @@ function RoundMeasure({
     activeRoundId,
     editingRecord,
     activeDraft?.recordedOn,
+    activeDraft?.completed,
     hole,
     par,
     dwShot,
@@ -176,6 +178,41 @@ function RoundMeasure({
       </div>
     </div>
   );
+
+  const saveCurrentHole = (completeRound = false) => {
+    const record = {
+      recordedOn: editingRecord?.recordedOn || activeDraft?.recordedOn || getDateKey(),
+      ...(editingRecord?.roundId || activeRoundId
+        ? { roundId: editingRecord?.roundId || activeRoundId }
+        : {}),
+      hole, par, score, dwShot, dwMiss, dwPenalty, fwShot, fwMiss, fwPenalty,
+      utShot, utMiss, utPenalty, ironShot, ironMiss, ironPenalty,
+      approachShot, approachMiss, approachPenalty, putt,
+    };
+
+    if (editingRecord) {
+      setRoundRecords(roundRecords.map((current, index) => index === editingIndex ? record : current));
+      onFinishEditing?.();
+      setPage("round-result");
+      return;
+    }
+
+    setRoundRecords((current) => [...current, record]);
+    if (completeRound || hole >= 18) {
+      onFinishRound?.(activeRoundId);
+      setPage("round-result");
+      return;
+    }
+
+    setHole(hole + 1);
+    setPar(4);
+    setDwShot(0); setDwMiss(0); setDwPenalty(0);
+    setFwShot(0); setFwMiss(0); setFwPenalty(0);
+    setUtShot(0); setUtMiss(0); setUtPenalty(0);
+    setIronShot(0); setIronMiss(0); setIronPenalty(0);
+    setApproachShot(0); setApproachMiss(0); setApproachPenalty(0);
+    setPutt(0);
+  };
 
   return (
     <div className="container roundMeasure">
@@ -342,81 +379,16 @@ function RoundMeasure({
 
       <button
         className="menuButton"
-        onClick={() => {
-          const record = {
-            recordedOn: editingRecord?.recordedOn || getDateKey(),
-            ...(editingRecord?.roundId || activeRoundId
-              ? { roundId: editingRecord?.roundId || activeRoundId }
-              : {}),
-            hole,
-            par,
-            score,
-            dwShot,
-            dwMiss,
-            dwPenalty,
-            fwShot,
-            fwMiss,
-            fwPenalty,
-            utShot,
-            utMiss,
-            utPenalty,
-            ironShot,
-            ironMiss,
-            ironPenalty,
-            approachShot,
-            approachMiss,
-            approachPenalty,
-            putt,
-          };
-
-          if (editingRecord) {
-            setRoundRecords(
-              roundRecords.map((current, index) =>
-                index === editingIndex ? record : current,
-              ),
-            );
-            onFinishEditing?.();
-            setPage("round-result");
-            return;
-          }
-
-          setRoundRecords([...roundRecords, record]);
-
-          if (hole >= 18) {
-            onFinishRound?.(activeRoundId);
-            setPage("round-result");
-            return;
-          }
-
-          setHole(hole + 1);
-
-          setPar(4);
-
-          setDwShot(0);
-          setDwMiss(0);
-          setDwPenalty(0);
-
-          setFwShot(0);
-          setFwMiss(0);
-          setFwPenalty(0);
-
-          setUtShot(0);
-          setUtMiss(0);
-          setUtPenalty(0);
-
-          setIronShot(0);
-          setIronMiss(0);
-          setIronPenalty(0);
-
-          setApproachShot(0);
-          setApproachMiss(0);
-          setApproachPenalty(0);
-
-          setPutt(0);
-        }}
+        onClick={() => saveCurrentHole(false)}
       >
         {editingRecord ? "変更を保存" : "記録する"}
       </button>
+
+      {!editingRecord && (
+        <button className="roundFinishButton" onClick={() => saveCurrentHole(true)}>
+          ラウンド終了
+        </button>
+      )}
 
       <button
         className="backButton"

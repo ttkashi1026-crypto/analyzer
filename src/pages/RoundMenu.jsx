@@ -14,10 +14,11 @@ function RoundMenu({ setPage, onStartRound, roundDrafts = [], roundRecords = [],
         新しいラウンドを記録
       </button>
 
-      {roundDrafts.length > 0 && (
+      {roundDrafts.some((draft) => !draft.completed) && (
         <section className="unfinishedRounds" aria-label="途中のラウンド">
           <h2>途中のラウンド</h2>
           {roundDrafts
+            .filter((draft) => !draft.completed)
             .slice()
             .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
             .map((draft) => {
